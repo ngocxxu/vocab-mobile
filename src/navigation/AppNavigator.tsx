@@ -4,6 +4,8 @@ import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { SignInScreen, SignUpScreen } from '@/features/auth/components';
 import { AddEditVocabScreen } from '@/screens/AddEditVocabScreen';
+import { FolderScreen } from '@/screens/FolderScreen';
+import { VocabListScreen } from '@/screens/VocabListScreen';
 import { BottomTabNavigator } from './BottomTabNavigator';
 import { View, ActivityIndicator } from 'react-native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -13,6 +15,12 @@ export type RootStackParamList = {
   SignUp: undefined;
   MainTabs: undefined;
   AddEditVocab: { vocabId?: string };
+  FolderScreen: undefined;
+  VocabList: {
+    languageFolderId?: string;
+    sourceLanguageCode?: string;
+    targetLanguageCode?: string;
+  };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -60,6 +68,8 @@ export const AppNavigator: React.FC = () => {
         component={AddEditVocabScreen}
         options={{ presentation: 'modal' }}
       />
+      <Stack.Screen name="FolderScreen" component={FolderScreen} />
+      <Stack.Screen name="VocabList" component={VocabListScreen} />
     </Stack.Navigator>
   );
 };

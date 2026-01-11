@@ -145,7 +145,7 @@ export const SummaryStatsCard: React.FC<SummaryStatsCardProps> = ({ data, isLoad
 
   return (
     <View>
-      <View className="mb-4">
+      <View className="mb-1">
         {metrics.map((metric) => (
           <MetricCard key={metric.title} {...metric} />
         ))}

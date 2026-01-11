@@ -6,15 +6,22 @@ import { VocabDetailModal } from '@/features/vocab/components/VocabDetailModal';
 import { VocabList } from '@/features/vocab/components/VocabList';
 import type { RootStackParamList } from '@/navigation/AppNavigator';
 import type { TVocab } from '@/types/vocab';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { NativeStackNavigationProp, RouteProp } from '@react-navigation/native-stack';
 import { LogOut, Plus } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 
-type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'VocabList'>;
+type RoutePropType = RouteProp<RootStackParamList, 'VocabList'>;
 
-export const VocabListScreen: React.FC = () => {
+interface VocabListScreenProps {
+  route: RoutePropType;
+  navigation: NavigationProp;
+}
+
+export const VocabListScreen: React.FC<VocabListScreenProps> = ({ route }) => {
   const { logout } = useAuth();
+  const { languageFolderId, sourceLanguageCode, targetLanguageCode } = route.params || {};
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedVocab, setSelectedVocab] = useState<TVocab | null>(null);
   const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
@@ -78,6 +85,7 @@ export const VocabListScreen: React.FC = () => {
             onViewVocab={handleViewVocab}
             onEditVocab={handleEditVocab}
             searchQuery={searchQuery || undefined}
+            languageFolderId={languageFolderId}
           />
         </View>
 
@@ -97,6 +105,9 @@ export const VocabListScreen: React.FC = () => {
             setEditingVocab(null);
           }}
           vocab={editingVocab}
+          languageFolderId={languageFolderId}
+          sourceLanguageCode={sourceLanguageCode}
+          targetLanguageCode={targetLanguageCode}
           onSuccess={() => {
             setIsAddModalVisible(false);
             setEditingVocab(null);
