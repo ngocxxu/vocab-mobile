@@ -13,10 +13,33 @@ const linking = {
   prefixes: [prefix],
   config: {
     screens: {
-      SignIn: 'signin',
-      SignUp: 'signup',
-      VocabList: 'vocabs',
-      AddEditVocab: 'vocabs/:vocabId?',
+      SignIn: {
+        path: 'signin',
+      },
+      SignUp: {
+        path: 'signup',
+      },
+      MainTabs: {
+        path: '',
+        initialRouteName: 'Dashboard',
+        screens: {
+          Dashboard: {
+            path: 'dashboard',
+          },
+          Library: {
+            path: 'library',
+          },
+          VocabTrainer: {
+            path: 'vocab-trainer',
+          },
+          Settings: {
+            path: 'settings',
+          },
+        },
+      },
+      AddEditVocab: {
+        path: 'vocabs/:vocabId?',
+      },
     },
   },
 };
@@ -24,19 +47,33 @@ const linking = {
 export default function App() {
   useEffect(() => {
     const handleDeepLink = async (url: string) => {
-      const { path, queryParams } = Linking.parse(url);
-      console.log('Deep link received:', { path, queryParams });
+      if (!url) return;
+
+      try {
+        const { path, queryParams } = Linking.parse(url);
+        if (path) {
+          console.log('Deep link received:', { path, queryParams });
+        }
+      } catch (error) {
+        console.error('Error parsing deep link:', error);
+      }
     };
 
     const subscription = Linking.addEventListener('url', ({ url }) => {
-      handleDeepLink(url);
-    });
-
-    Linking.getInitialURL().then((url) => {
       if (url) {
         handleDeepLink(url);
       }
     });
+
+    Linking.getInitialURL()
+      .then((url) => {
+        if (url) {
+          handleDeepLink(url);
+        }
+      })
+      .catch((error) => {
+        console.error('Error getting initial URL:', error);
+      });
 
     return () => {
       subscription.remove();
@@ -46,7 +83,10 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
-        <NavigationContainer linking={linking}>
+        <NavigationContainer
+          linking={linking}
+          fallback={null}
+        >
           <AppNavigator />
         </NavigationContainer>
       </QueryClientProvider>

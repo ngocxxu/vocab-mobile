@@ -3,15 +3,15 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { SignInScreen, SignUpScreen } from '@/features/auth/components';
-import { VocabListScreen } from '@/screens/VocabListScreen';
 import { AddEditVocabScreen } from '@/screens/AddEditVocabScreen';
+import { BottomTabNavigator } from './BottomTabNavigator';
 import { View, ActivityIndicator } from 'react-native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 export type RootStackParamList = {
   SignIn: undefined;
   SignUp: undefined;
-  VocabList: undefined;
+  MainTabs: undefined;
   AddEditVocab: { vocabId?: string };
 };
 
@@ -26,7 +26,7 @@ export const AppNavigator: React.FC = () => {
       if (isAuthenticated) {
         navigation.reset({
           index: 0,
-          routes: [{ name: 'VocabList' }],
+          routes: [{ name: 'MainTabs' }],
         });
       } else {
         navigation.reset({
@@ -47,14 +47,14 @@ export const AppNavigator: React.FC = () => {
 
   return (
     <Stack.Navigator
-      initialRouteName={isAuthenticated ? 'VocabList' : 'SignIn'}
+      initialRouteName={isAuthenticated ? 'MainTabs' : 'SignIn'}
       screenOptions={{
         headerShown: false,
       }}
     >
       <Stack.Screen name="SignIn" component={SignInScreen} />
       <Stack.Screen name="SignUp" component={SignUpScreen} />
-      <Stack.Screen name="VocabList" component={VocabListScreen} />
+      <Stack.Screen name="MainTabs" component={BottomTabNavigator} />
       <Stack.Screen
         name="AddEditVocab"
         component={AddEditVocabScreen}
