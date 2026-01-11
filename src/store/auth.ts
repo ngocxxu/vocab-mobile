@@ -11,7 +11,7 @@ interface AuthState {
   logout: () => Promise<void>;
 }
 
-const TOKEN_KEY = 'accessToken';
+const ACCESS_TOKEN_KEY = 'accessToken';
 const REFRESH_TOKEN_KEY = 'refreshToken';
 const USER_KEY = 'user';
 
@@ -29,7 +29,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
   setLoading: (loading) => set({ isLoading: loading }),
   logout: async () => {
-    await AsyncStorage.multiRemove([TOKEN_KEY, REFRESH_TOKEN_KEY, USER_KEY]);
+    await AsyncStorage.multiRemove([ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY, USER_KEY]);
     set({ user: null, isAuthenticated: false });
   },
 }));

@@ -27,4 +27,11 @@ export const API_ENDPOINTS = {
     oauthSync: '/auth/oauth/sync',
   },
   vocabs: '/vocabs',
+  statistics: {
+    summary: '/vocabs/statistics/summary',
+    bySubject: '/vocabs/statistics/by-subject',
+    progress: '/vocabs/statistics/progress',
+    problematic: '/vocabs/statistics/problematic',
+    distribution: '/vocabs/statistics/distribution',
+  },
 } as const;

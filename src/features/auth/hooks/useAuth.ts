@@ -5,7 +5,7 @@ import { useAuthStore, loadStoredUser } from '@/store/auth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { TSigninData, TSignupData } from '@/types/auth';
 
-const TOKEN_KEY = 'accessToken';
+const ACCESS_TOKEN_KEY = 'accessToken';
 const REFRESH_TOKEN_KEY = 'refreshToken';
 
 export const useAuth = () => {
@@ -28,7 +28,7 @@ export const useAuth = () => {
           return;
         }
 
-        const token = await AsyncStorage.getItem(TOKEN_KEY);
+        const token = await AsyncStorage.getItem(ACCESS_TOKEN_KEY);
         if (token) {
           try {
             const verified = await authService.verify();
@@ -59,8 +59,11 @@ export const useAuth = () => {
   const signinMutation = useMutation({
     mutationFn: async (data: TSigninData) => {
       const response = await authService.signin(data);
-      if (response.token) {
-        await AsyncStorage.setItem(TOKEN_KEY, response.token);
+      if (response.access_token) {
+        await AsyncStorage.setItem(ACCESS_TOKEN_KEY, response.access_token);
+      }
+      if (response.refresh_token) {
+        await AsyncStorage.setItem(REFRESH_TOKEN_KEY, response.refresh_token);
       }
       setUser(response.user);
       return response;
@@ -70,8 +73,11 @@ export const useAuth = () => {
   const signupMutation = useMutation({
     mutationFn: async (data: TSignupData) => {
       const response = await authService.signup(data);
-      if (response.token) {
-        await AsyncStorage.setItem(TOKEN_KEY, response.token);
+      if (response.access_token) {
+        await AsyncStorage.setItem(ACCESS_TOKEN_KEY, response.access_token);
+      }
+      if (response.refresh_token) {
+        await AsyncStorage.setItem(REFRESH_TOKEN_KEY, response.refresh_token);
       }
       setUser(response.user);
       return response;
@@ -85,7 +91,7 @@ export const useAuth = () => {
       } catch (error) {
         console.error('Logout error:', error);
       }
-      await AsyncStorage.multiRemove([TOKEN_KEY, REFRESH_TOKEN_KEY]);
+      await AsyncStorage.multiRemove([ACCESS_TOKEN_KEY, REFRESH_TOKEN_KEY]);
       await storeLogout();
       queryClient.clear();
     },

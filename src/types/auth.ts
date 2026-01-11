@@ -32,9 +32,12 @@ export type TResetPasswordData = {
 };
 
 export type TAuthResponse = {
+  access_token: string;
+  refresh_token: string;
+  expires_in: number;
+  expires_at: string;
+  token_type: string;
   user: TUser;
-  message: string;
-  token?: string;
 };
 
 export type TOAuthSyncInput = {

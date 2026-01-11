@@ -51,8 +51,6 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
         flexDirection: 'row',
         paddingTop: 8,
         paddingBottom: Math.max(insets.bottom, 8),
-        borderTopLeftRadius: 20,
-        borderTopRightRadius: 20,
         ...Platform.select({
           ios: {
             shadowColor: '#000',

@@ -8,7 +8,7 @@ import { useAuthStore } from '@/store/auth';
 
 WebBrowser.maybeCompleteAuthSession();
 
-const TOKEN_KEY = 'accessToken';
+const ACCESS_TOKEN_KEY = 'accessToken';
 const REFRESH_TOKEN_KEY = 'refreshToken';
 
 export const useSupabaseAuth = () => {
@@ -45,7 +45,7 @@ export const useSupabaseAuth = () => {
             if (sessionError) throw sessionError;
 
             if (sessionData.session) {
-              await AsyncStorage.setItem(TOKEN_KEY, sessionData.session.access_token);
+              await AsyncStorage.setItem(ACCESS_TOKEN_KEY, sessionData.session.access_token);
               await AsyncStorage.setItem(REFRESH_TOKEN_KEY, sessionData.session.refresh_token);
 
               const syncResponse = await authService.oauthSync({
@@ -53,8 +53,11 @@ export const useSupabaseAuth = () => {
                 refreshToken: sessionData.session.refresh_token,
               });
 
-              if (syncResponse.token) {
-                await AsyncStorage.setItem(TOKEN_KEY, syncResponse.token);
+              if (syncResponse.access_token) {
+                await AsyncStorage.setItem(ACCESS_TOKEN_KEY, syncResponse.access_token);
+                if (syncResponse.refresh_token) {
+                  await AsyncStorage.setItem(REFRESH_TOKEN_KEY, syncResponse.refresh_token);
+                }
                 setUser(syncResponse.user);
               }
             }
