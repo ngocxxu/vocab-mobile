@@ -35,4 +35,5 @@ export const API_ENDPOINTS = {
     distribution: '/vocabs/statistics/distribution',
   },
   languageFolders: '/language-folders',
+  subjects: '/subjects',
 } as const;

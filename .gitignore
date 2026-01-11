@@ -60,3 +60,7 @@ web-build/
 
 # TypeScript
 *.tsbuildinfo
+
+# .gitignore
+/android
+/ios
