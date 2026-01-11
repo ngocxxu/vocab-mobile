@@ -3,11 +3,10 @@ import { DashboardScreen } from '@/screens/DashboardScreen';
 import { LibraryScreen } from '@/screens/LibraryScreen';
 import { SettingsScreen } from '@/screens/SettingsScreen';
 import { VocabTrainerScreen } from '@/screens/VocabTrainerScreen';
-import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { GraduationCap, LayoutDashboard, Library, Settings } from 'lucide-react-native';
-import React from 'react';
-import { Platform, Text, TouchableOpacity, View } from 'react-native';
+import { BottomTabBarProps, createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { GraduationCap, LayoutDashboard, Library, Settings, LucideIcon } from 'lucide-react-native';
+import React, { useMemo } from 'react';
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export type BottomTabParamList = {
@@ -17,57 +16,41 @@ export type BottomTabParamList = {
   Settings: undefined;
 };
 
+type TabConfig = {
+  label: string;
+  icon: LucideIcon;
+};
+
+const TAB_CONFIG: Record<keyof BottomTabParamList, TabConfig> = {
+  Dashboard: { label: 'Dashboard', icon: LayoutDashboard },
+  Library: { label: 'Library', icon: Library },
+  VocabTrainer: { label: 'Vocab Trainer', icon: GraduationCap },
+  Settings: { label: 'Settings', icon: Settings },
+};
+
 const Tab = createBottomTabNavigator<BottomTabParamList>();
-
-const getTabBarIcon = (routeName: string, focused: boolean) => {
-  const iconColor = focused ? '#9333EA' : '#9CA3AF';
-  const iconSize = 24;
-
-  switch (routeName) {
-    case 'Dashboard':
-      return <LayoutDashboard size={iconSize} color={iconColor} fill={focused ? iconColor : 'none'} />;
-    case 'Library':
-      return <Library size={iconSize} color={iconColor} fill={focused ? iconColor : 'none'} />;
-    case 'VocabTrainer':
-      return <GraduationCap size={iconSize} color={iconColor} fill={focused ? iconColor : 'none'} />;
-    case 'Settings':
-      return <Settings size={iconSize} color={iconColor} fill={focused ? iconColor : 'none'} />;
-    default:
-      return null;
-  }
-};
-
-const getTabBarLabel = (routeName: string) => {
-  return routeName === 'VocabTrainer' ? 'Vocab Trainer' : routeName;
-};
 
 const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation }) => {
   const insets = useSafeAreaInsets();
 
+  const containerStyle = useMemo(() => ({
+    paddingBottom: Math.max(insets.bottom, 12),
+    height: 60 + Math.max(insets.bottom, 0), // Fix height to ensure UI stability
+  }), [insets.bottom]);
+
   return (
-    <View
-      className="bg-white"
-      style={{
-        flexDirection: 'row',
-        paddingTop: 8,
-        paddingBottom: Math.max(insets.bottom, 8),
-        ...Platform.select({
-          ios: {
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: -2 },
-            shadowOpacity: 0.1,
-            shadowRadius: 8,
-          },
-          android: {
-            elevation: 8,
-          },
-        }),
-      }}
+    <View 
+      className="flex-row bg-white pt-3 border-t border-gray-100"
+      style={[styles.shadow, containerStyle]}
     >
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
-        const label = getTabBarLabel(route.name);
         const isFocused = state.index === index;
+        const routeName = route.name as keyof BottomTabParamList;
+        const config = TAB_CONFIG[routeName];
+
+        // Fallback if config is not found (safe)
+        if (!config) return null;
 
         const onPress = () => {
           const event = navigation.emit({
@@ -77,16 +60,17 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
           });
 
           if (!isFocused && !event.defaultPrevented) {
-            navigation.navigate(route.name as keyof BottomTabParamList);
+            navigation.navigate(routeName);
           }
         };
 
         const onLongPress = () => {
-          navigation.emit({
-            type: 'tabLongPress',
-            target: route.key,
-          });
+          navigation.emit({ type: 'tabLongPress', target: route.key });
         };
+
+        const IconComponent = config.icon;
+        const activeColor = '#9333EA'; // purple-600
+        const inactiveColor = '#9CA3AF'; // gray-400
 
         return (
           <TouchableOpacity
@@ -96,25 +80,28 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
             accessibilityLabel={options.tabBarAccessibilityLabel}
             onPress={onPress}
             onLongPress={onLongPress}
-            className="flex-1 items-center justify-center"
-            style={{ paddingVertical: 0 }}
+            className="flex-1 items-center justify-between" 
+            activeOpacity={0.7}
           >
-            {getTabBarIcon(route.name, isFocused)}
-            <Text
-              className={cn('text-xs font-medium mt-1', isFocused ? 'text-purple-600' : 'text-gray-400')}
-              style={{ color: isFocused ? '#9333EA' : '#9CA3AF' }}
-            >
-              {label}
-            </Text>
-            {isFocused && (
-              <View
-                className="absolute bottom-5 bg-purple-600"
-                style={{
-                  height: 2,
-                  width: '60%',
-                  marginBottom: Platform.OS === 'ios' ? Math.max(insets.bottom - 4, 0) : 0,
-                }}
+            {/* Icon & Text Group */}
+            <View className="items-center">
+              <IconComponent 
+                size={24} 
+                color={isFocused ? activeColor : inactiveColor} 
+                strokeWidth={isFocused ? 2.5 : 2} 
               />
+              <Text
+                className={cn(
+                  'text-[10px] font-medium mt-1', 
+                  isFocused ? 'text-purple-600' : 'text-gray-400'
+                )}
+              >
+                {config.label}
+              </Text>
+            </View>
+
+            {isFocused && (
+               <View className="h-1 w-12 bg-purple-600 rounded-full mt-1" />
             )}
           </TouchableOpacity>
         );
@@ -126,10 +113,8 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
 export const BottomTabNavigator: React.FC = () => {
   return (
     <Tab.Navigator
-      tabBar={(props: BottomTabBarProps) => <CustomTabBar {...props} />}
-      screenOptions={{
-        headerShown: false,
-      }}
+      tabBar={(props) => <CustomTabBar {...props} />}
+      screenOptions={{ headerShown: false }}
     >
       <Tab.Screen name="Dashboard" component={DashboardScreen} />
       <Tab.Screen name="Library" component={LibraryScreen} />
@@ -138,3 +123,21 @@ export const BottomTabNavigator: React.FC = () => {
     </Tab.Navigator>
   );
 };
+
+// Extract Shadow to StyleSheet for performance optimization and cross-platform standardization
+const styles = StyleSheet.create({
+  shadow: {
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: -4 },
+        shadowOpacity: 0.05,
+        shadowRadius: 10,
+      },
+      android: {
+        elevation: 10,
+        backgroundColor: 'white',
+      },
+    }),
+  },
+});

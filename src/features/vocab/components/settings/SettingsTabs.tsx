@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import type { TSettingsTab } from '@/types/settings';
+import React from 'react';
+import { TouchableOpacity, View } from 'react-native';
 
 interface SettingsTabsProps {
   activeTab: TSettingsTab;
@@ -18,7 +18,7 @@ const tabs: { id: TSettingsTab; label: string }[] = [
 
 export const SettingsTabs: React.FC<SettingsTabsProps> = ({ activeTab, onTabChange, children }) => {
   return (
-    <View>
+    <View className="flex-1">
       <View className="flex-row mb-6 border-b border-gray-200">
         {tabs.map((tab) => (
           <TouchableOpacity
@@ -40,7 +40,7 @@ export const SettingsTabs: React.FC<SettingsTabsProps> = ({ activeTab, onTabChan
           </TouchableOpacity>
         ))}
       </View>
-      <View>{children}</View>
+      <View className="flex-1">{children}</View>
     </View>
   );
 };
